@@ -349,6 +349,7 @@
       const storageNotice = document.querySelector('#storage-notice');
       const pagePath = location.pathname.replace(/\/index\.html$/, '/');
       const storagePrefix = `cookie-checklist-2026:${pagePath}:`;
+      orders.sort(([customerA], [customerB]) => customerA.localeCompare(customerB, 'en'));
       const rows = orders.map(([customer, size]) => {
         const row = template.content.firstElementChild.cloneNode(true);
         const checkbox = row.querySelector('input');

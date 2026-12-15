@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ee">
+  <link rel="icon" href="data:,">
+  <title>2026 Cookie Checklist</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 100%/1.5 system-ui, sans-serif;
+      color: #2d261e;
+      background: #f8f5ee;
+      --muted: #60554a;
+      --line: #e4dbcf;
+      --accent: #365746;
+      --focus: #226353;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    main {
+      width: min(100% - 2.5rem, 52rem);
+      margin-inline: auto;
+      padding-block: clamp(2rem, 6vw, 4.75rem) 3rem;
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+      font: 400 clamp(2.2rem, 6.8vw, 4.25rem)/1.03 Georgia, serif;
+      letter-spacing: -0.035em;
+    }
+
+    .summary {
+      display: grid;
+      gap: 0.55rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.9rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      flex-wrap: wrap;
+    }
+
+    .summary label { font-weight: 650; }
+    #progress-text { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    progress {
+      display: block;
+      appearance: none;
+      width: 100%;
+      height: 0.5rem;
+      border: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e9dfd1;
+      accent-color: var(--accent);
+    }
+
+    progress::-webkit-progress-bar { background: #e9dfd1; }
+    progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+    progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    fieldset {
+      display: flex;
+      gap: 0.2rem;
+      padding: 0.2rem;
+      margin: 0;
+      min-inline-size: 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: #eee8de;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    fieldset label {
+      display: grid;
+      min-height: 2.25rem;
+      place-items: center;
+      padding-inline: 0.95rem;
+      border-radius: 0.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    fieldset label:hover { color: #2d261e; }
+    fieldset input:checked + label { background: var(--accent); color: #fff; }
+    fieldset input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    input[type="search"] {
+      width: min(100%, 17rem);
+      min-height: 2.8rem;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid #c8beb1;
+      border-radius: 0.65rem;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+
+    input[type="search"]::placeholder { color: var(--muted); }
+    .notice { margin: 0 0 0.85rem; color: var(--muted); font-size: 0.9rem; }
+
+    .list {
+      border: 1px solid var(--line);
+      border-radius: 0.9rem;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f1e9dd; }
+
+    thead th {
+      padding-block: 0.75rem;
+      color: #554739;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    tbody tr { border-top: 1px solid var(--line); }
+    tbody tr:hover { background: #fcfaf6; }
+    tbody tr.is-done { background: #f5f8f5; }
+
+    .check-column { width: 4.25rem; text-align: center; }
+    .check-cell { padding: 0.125rem 0; }
+
+    .check-target {
+      display: grid;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-inline: auto;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .customer {
+      padding: 0.7rem 0.65rem 0.7rem 0;
+      text-align: left;
+      font-weight: 550;
+      overflow-wrap: anywhere;
+    }
+
+    .is-done .customer {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: #867b6e;
+    }
+
+    .box-column { width: 7rem; padding-inline: 0.75rem; text-align: center; }
+    .box-cell { padding: 0.5rem 0.75rem; text-align: center; }
+
+    .size {
+      display: inline-grid;
+      min-width: 2.15rem;
+      min-height: 1.65rem;
+      place-items: center;
+      border-radius: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 750;
+    }
+
+    .size[data-size="S"] { background: #f2eae0; color: #614831; }
+    .size[data-size="M"] { background: #dfebe4; color: #315743; }
+    .size[data-size="L"] { background: #f6e2cf; color: #743d24; }
+
+    #empty { margin: 0; padding: 1.4rem; border-top: 1px solid var(--line); color: var(--muted); }
+
+    @media (max-width: 34rem) {
+      main { width: calc(100% - 1.5rem); }
+      .toolbar fieldset, .toolbar input[type="search"] { width: 100%; }
+      fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      fieldset label { min-height: 2.5rem; padding-inline: 0.25rem; }
+      .check-column { width: 3rem; }
+      .box-column { width: 5.25rem; padding-inline: 0.3rem; }
+      .box-cell { padding-inline: 0.3rem; }
+      .customer { font-size: 0.94rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>2026 Cookie Checklist</h1>
+    <noscript><p>Enable JavaScript to view and check off your cookie orders.</p></noscript>
+
+    <div id="checklist" hidden>
+      <div class="summary">
+        <div class="summary-line">
+          <label for="progress">Progress</label>
+          <span id="progress-text" role="status"></span>
+        </div>
+        <progress id="progress" value="0" aria-describedby="progress-text"></progress>
+      </div>
+
+      <div class="toolbar">
+        <fieldset id="filters">
+          <legend class="sr-only">Show orders</legend>
+          <input class="sr-only" type="radio" name="status" id="show-all" value="all" checked>
+          <label for="show-all">All</label>
+          <input class="sr-only" type="radio" name="status" id="show-todo" value="todo">
+          <label for="show-todo">To do</label>
+          <input class="sr-only" type="radio" name="status" id="show-done" value="done">
+          <label for="show-done">Done</label>
+        </fieldset>
+        <label class="sr-only" for="search">Find a customer</label>
+        <input id="search" type="search" placeholder="Find a customer" autocomplete="off" spellcheck="false">
+      </div>
+
+      <p class="notice" id="storage-notice" role="status" hidden>
+        Your browser is blocking saved progress. Checkmarks will last for this visit.
+      </p>
+
+      <div class="list">
+        <table aria-label="Cookie orders">
+          <thead>
+            <tr>
+              <th class="check-column" scope="col">Done</th>
+              <th scope="col">Customer</th>
+              <th class="box-column" scope="col">Cookie Box</th>
+            </tr>
+          </thead>
+          <tbody id="orders"></tbody>
+        </table>
+        <p id="empty" role="status" hidden></p>
+      </div>
+    </div>
+  </main>
+
+  <template id="order-row">
+    <tr>
+      <td class="check-cell">
+        <label class="check-target"><input type="checkbox"></label>
+      </td>
+      <th class="customer" scope="row"></th>
+      <td class="box-cell"><span class="size"></span></td>
+    </tr>
+  </template>
+
+  <script>
+    (() => {
+      const orders = [
+        // Customer and Cookie Box, in the order shown in Cookies_2026.pdf.
+        ["Upstate Vet Specialists", "L"],
+        ["Hogan Howle", "S"],
+        ["Greenville Arena District", "S"],
+        ["Periodontics of Greenville - Pelham", "L"],
+        ["Holly Tree Pediatric Dentistry", "L"],
+        ["Greenville Humane Society", "M"],
+        ["Family Dental Health of Brushy Creek", "M"],
+        ["Greenville Pediatric Dentistry", "M"],
+        ["Palmer Distinctive Dentistry", "M"],
+        ["Foothills Pediatric Dentistry", "S"],
+        ["Apple Seeds Pediatric Dentistry - Five Forks", "M"],
+        ["Genesis Smiles Pediatric Dentistry", "S"],
+        ["Brushy Creek Oral Surgery", "S"],
+        ["Greenville Family Smiles", "S"],
+        ["Upstate Pediatric Dentistry", "M"],
+        ["Pediatric Dentistry PA", "S"],
+        ["Eastside Pediatric Dentistry", "S"],
+        ["Apple Seeds Pediatric Dentistry - Brushy Creek", "M"],
+        ["Indigo Pediatric Dentistry", "M"],
+        ["Foothills Pediatric Dentistry - Moore", "S"],
+        ["Issaqueena Pediatric Dentistry", "S"],
+        ["Cedar Bluff Family Dentistry", "S"],
+        ["Family Dental Health of Reidville", "S"],
+        ["Wellness Alliance PMA", "S"],
+        ["Oral Surgery and Implant Associates", "S"],
+        ["Family Dental Health of Mountain View", "M"],
+        ["Greenville Family Dentistry", "M"],
+        ["Family Dental Health Five Forks", "M"],
+        ["Shawn Nally", "S"],
+        ["Carolina Animal Eye", "S"],
+        ["Family Dental Health of Easley", "M"],
+        ["Caring Family Dentistry", "S"],
+        ["Ramey Family Dentistry", "S"],
+        ["Stone Ave Vet", "S"],
+        ["Periodontics of Greenville - Downtown", "S"],
+        ["Family Dental Health - Parkway", "M"],
+        ["Greer Pediatric Dental Care", "M"],
+        ["Care Point Endodontics", "S"],
+        ["Jason Stack", "S"],
+        ["River Oak Vet", "S"],
+        ["Family Dental Health of Mauldin", "M"],
+        ["Family Dental Health of Furman", "M"],
+        ["Carolina Periodontics and Dental Implants", "S"],
+        ["Mauldin Station Vet", "S"],
+        ["The Cat Clinic", "S"],
+        ["Riverside Vet", "S"],
+        ["Lyman Vet", "S"],
+        ["Maverick Smiles", "S"],
+        ["Pisgah Eye Surgeons", "S"],
+        ["Maverick Smiles Pediatric Dentistry - Fountain Inn", "S"],
+        ["Fletcher Family Dentistry", "S"],
+        ["Family Dental Health - Villa Rd", "S"],
+        ["Local Honey Coffee Co.", "S"],
+        ["Pioneer Family Dentistry", "S"],
+        ["Linde Greer", "M"],
+        ["Linde Greenville", "M"]
+      ];
+
+      const orderList = document.querySelector('#orders');
+      const template = document.querySelector('#order-row');
+      const progress = document.querySelector('#progress');
+      const progressText = document.querySelector('#progress-text');
+      const search = document.querySelector('#search');
+      const filters = document.querySelector('#filters');
+      const empty = document.querySelector('#empty');
+      const storageNotice = document.querySelector('#storage-notice');
+      const pagePath = location.pathname.replace(/\/index\.html$/, '/');
+      const storagePrefix = `cookie-checklist-2026:${pagePath}:`;
+      const rows = orders.map(([customer, size]) => {
+        const row = template.content.firstElementChild.cloneNode(true);
+        const checkbox = row.querySelector('input');
+        const badge = row.querySelector('.size');
+
+        checkbox.setAttribute('aria-label', `Mark ${customer} complete`);
+        row.querySelector('.customer').textContent = customer;
+        badge.dataset.size = size;
+        badge.textContent = size;
+
+        return {
+          row,
+          checkbox,
+          searchableName: customer.toLowerCase(),
+          storageKey: storagePrefix + customer,
+        };
+      });
+
+      orderList.append(...rows.map(({ row }) => row));
+      progress.max = rows.length;
+
+      function updateList() {
+        const status = filters.querySelector('input:checked').value;
+        const query = search.value.trim().toLowerCase();
+        let doneCount = 0;
+        let visibleCount = 0;
+
+        for (const { row, checkbox, searchableName } of rows) {
+          const done = checkbox.checked;
+          const matchesStatus = status === 'all' || (status === 'done') === done;
+          row.hidden = !(matchesStatus && searchableName.includes(query));
+          row.classList.toggle('is-done', done);
+          doneCount += Number(done);
+          visibleCount += Number(!row.hidden);
+        }
+
+        if (progress.value !== doneCount || !progressText.textContent) {
+          progress.value = doneCount;
+          progressText.textContent = `${doneCount} of ${rows.length} done`;
+        }
+
+        empty.hidden = visibleCount > 0;
+        if (visibleCount === 0) {
+          if (query) {
+            empty.textContent = 'No orders match your search.';
+          } else {
+            empty.textContent = status === 'done' ? 'No completed orders yet.' : 'All orders are done.';
+          }
+        }
+      }
+
+      function restoreProgress() {
+        try {
+          for (const { checkbox, storageKey } of rows) {
+            checkbox.checked = localStorage.getItem(storageKey) === 'done';
+          }
+        } catch {
+          storageNotice.hidden = false;
+        }
+      }
+
+      for (const { row, checkbox, storageKey } of rows) {
+        checkbox.addEventListener('change', () => {
+          try {
+            if (checkbox.checked) {
+              localStorage.setItem(storageKey, 'done');
+            } else {
+              localStorage.removeItem(storageKey);
+            }
+          } catch {
+            storageNotice.hidden = false;
+          }
+
+          const hadFocus = document.activeElement === checkbox;
+          updateList();
+          if (row.hidden && hadFocus) {
+            const nextCheckbox = orderList.querySelector('tr:not([hidden]) input');
+            (nextCheckbox || filters.querySelector('input:checked')).focus();
+          }
+        });
+      }
+
+      search.addEventListener('input', updateList);
+      filters.addEventListener('change', updateList);
+      window.addEventListener('storage', (event) => {
+        if (event.storageArea === localStorage && (event.key === null || event.key.startsWith(storagePrefix))) {
+          restoreProgress();
+          updateList();
+        }
+      });
+
+      restoreProgress();
+      updateList();
+      document.querySelector('#checklist').hidden = false;
+    })();
+  </script>
+</body>
+</html>

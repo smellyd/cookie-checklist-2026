@@ -205,6 +205,42 @@
     .size[data-size="M"] { background: #dfebe4; color: #315743; }
     .size[data-size="L"] { background: #f6e2cf; color: #743d24; }
 
+    .tag-column { width: 6rem; }
+    .tag-column, .tag-cell { padding-inline: 0.4rem; text-align: center; }
+
+    .tag-button {
+      display: inline-grid;
+      min-height: 2.75rem;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .tag-button span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.12rem 0.45rem;
+      border: 1px solid #c8beb1;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .tag-button span::before { content: "+"; width: 0.75rem; }
+    .tag-button:hover span { border-color: var(--accent); }
+    .tag-button[aria-pressed="true"] span {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+    .tag-button[aria-pressed="true"] span::before { content: "✓"; }
+
     #empty { margin: 0; padding: 1.4rem; border-top: 1px solid var(--line); color: var(--muted); }
 
     @media (max-width: 34rem) {
@@ -213,8 +249,10 @@
       fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
       fieldset label { min-height: 2.5rem; padding-inline: 0.25rem; }
       .check-column { width: 3rem; }
-      .box-column { width: 5.25rem; padding-inline: 0.3rem; }
+      .box-column { width: 4.5rem; padding-inline: 0.3rem; }
       .box-cell { padding-inline: 0.3rem; }
+      .tag-column { width: 4.75rem; }
+      .tag-column, .tag-cell { padding-inline: 0.3rem; }
       .customer { font-size: 0.94rem; }
     }
   </style>
@@ -248,7 +286,7 @@
       </div>
 
       <p class="notice" id="storage-notice" role="status" hidden>
-        Your browser is blocking saved progress. Checkmarks will last for this visit.
+        Your browser is blocking saved progress. Checkmarks and tags will last for this visit.
       </p>
 
       <div class="list">
@@ -258,6 +296,7 @@
               <th class="check-column" scope="col">Done</th>
               <th scope="col">Customer</th>
               <th class="box-column" scope="col">Cookie Box</th>
+              <th class="tag-column" scope="col">Tag</th>
             </tr>
           </thead>
           <tbody id="orders"></tbody>
@@ -274,6 +313,9 @@
       </td>
       <th class="customer" scope="row"></th>
       <td class="box-cell"><span class="size"></span></td>
+      <td class="tag-cell">
+        <button class="tag-button" type="button" aria-pressed="false"><span>Derek</span></button>
+      </td>
     </tr>
   </template>
 
@@ -349,13 +391,16 @@
       const storageNotice = document.querySelector('#storage-notice');
       const pagePath = location.pathname.replace(/\/index\.html$/, '/');
       const storagePrefix = `cookie-checklist-2026:${pagePath}:`;
+      const tagStoragePrefix = `cookie-checklist-2026-derek:${pagePath}:`;
       orders.sort(([customerA], [customerB]) => customerA.localeCompare(customerB, 'en'));
       const rows = orders.map(([customer, size]) => {
         const row = template.content.firstElementChild.cloneNode(true);
         const checkbox = row.querySelector('input');
         const badge = row.querySelector('.size');
+        const tagButton = row.querySelector('.tag-button');
 
         checkbox.setAttribute('aria-label', `Mark ${customer} complete`);
+        tagButton.setAttribute('aria-label', `Derek tag for ${customer}`);
         row.querySelector('.customer').textContent = customer;
         badge.dataset.size = size;
         badge.textContent = size;
@@ -363,8 +408,10 @@
         return {
           row,
           checkbox,
+          tagButton,
           searchableName: customer.toLowerCase(),
           storageKey: storagePrefix + customer,
+          tagStorageKey: tagStoragePrefix + customer,
         };
       });
 
@@ -401,28 +448,33 @@
         }
       }
 
-      function restoreProgress() {
+      function restoreSelections() {
         try {
-          for (const { checkbox, storageKey } of rows) {
+          for (const { checkbox, storageKey, tagButton, tagStorageKey } of rows) {
             checkbox.checked = localStorage.getItem(storageKey) === 'done';
+            const tagged = localStorage.getItem(tagStorageKey) === 'derek';
+            tagButton.setAttribute('aria-pressed', String(tagged));
           }
         } catch {
           storageNotice.hidden = false;
         }
       }
 
-      for (const { row, checkbox, storageKey } of rows) {
-        checkbox.addEventListener('change', () => {
-          try {
-            if (checkbox.checked) {
-              localStorage.setItem(storageKey, 'done');
-            } else {
-              localStorage.removeItem(storageKey);
-            }
-          } catch {
-            storageNotice.hidden = false;
+      function saveSelection(key, value, selected) {
+        try {
+          if (selected) {
+            localStorage.setItem(key, value);
+          } else {
+            localStorage.removeItem(key);
           }
+        } catch {
+          storageNotice.hidden = false;
+        }
+      }
 
+      for (const { row, checkbox, storageKey, tagButton, tagStorageKey } of rows) {
+        checkbox.addEventListener('change', () => {
+          saveSelection(storageKey, 'done', checkbox.checked);
           const hadFocus = document.activeElement === checkbox;
           updateList();
           if (row.hidden && hadFocus) {
@@ -430,18 +482,25 @@
             (nextCheckbox || filters.querySelector('input:checked')).focus();
           }
         });
+
+        tagButton.addEventListener('click', () => {
+          const tagged = tagButton.getAttribute('aria-pressed') !== 'true';
+          tagButton.setAttribute('aria-pressed', String(tagged));
+          saveSelection(tagStorageKey, 'derek', tagged);
+        });
       }
 
       search.addEventListener('input', updateList);
       filters.addEventListener('change', updateList);
       window.addEventListener('storage', (event) => {
-        if (event.storageArea === localStorage && (event.key === null || event.key.startsWith(storagePrefix))) {
-          restoreProgress();
+        if (event.storageArea !== localStorage) return;
+        if (event.key === null || [storagePrefix, tagStoragePrefix].some((prefix) => event.key.startsWith(prefix))) {
+          restoreSelections();
           updateList();
         }
       });
 
-      restoreProgress();
+      restoreSelections();
       updateList();
       document.querySelector('#checklist').hidden = false;
     })();
